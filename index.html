@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>HerHealth+</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#E8A0BF;--primary-dark:#C96B9A;--primary-light:#F5D0E8;
+  --secondary:#B4D4FF;--secondary-light:#E2EEFF;
+  --accent:#A8D8A8;--accent-light:#D4EDD4;
+  --bg:#FFF8FC;--surface:#FFFFFF;--card:#FFF0F8;
+  --text:#3D2C3E;--text-sec:#7A6B7D;--text-light:#B0A0B3;
+  --border:#EDD8F0;--divider:#F0E0F5;
+  --success:#6DBF8A;--warning:#F5C97A;--error:#E87070;
+  --menstrual:#F5A0A0;--follicular:#F5D4A0;--ovulation:#A0D4A0;--luteal:#C4A0F5;
+  --radius:12px;--radius-full:999px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow-x:hidden}
+.screen{display:none;flex-direction:column;min-height:calc(100vh - 70px);padding:16px;padding-bottom:80px;overflow-y:auto}
+.screen.active{display:flex}
+/* NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100;height:70px}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;padding:8px 4px;transition:.2s}
+.nav-btn .nav-icon{font-size:20px;width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;transition:.2s}
+.nav-btn.active .nav-icon{background:var(--primary-light)}
+.nav-btn span{font-size:10px;color:var(--text-sec)}
+.nav-btn.active span{color:var(--primary-dark);font-weight:600}
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:0 2px 8px rgba(201,107,154,.1);margin-bottom:12px}
+.card.accent{background:var(--accent-light)}
+.card.secondary{background:var(--secondary-light)}
+.card.primary{background:var(--primary-light)}
+/* BUTTONS */
+.btn{border:none;border-radius:var(--radius-full);padding:14px 24px;font-size:15px;font-weight:700;cursor:pointer;width:100%;transition:.2s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:none;border:1.5px solid var(--primary);color:var(--primary-dark)}
+.btn-danger{background:none;border:1.5px solid var(--error);color:var(--error)}
+/* INPUTS */
+input,textarea,select{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;color:var(--text);background:var(--bg);outline:none;font-family:inherit;transition:.2s}
+input:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:none;min-height:90px}
+label{font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:6px;margin-top:14px}
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{padding:6px 14px;border-radius:var(--radius-full);border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text-sec);cursor:pointer;transition:.2s}
+.chip.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark);font-weight:600}
+/* TABS */
+.tab-row{display:flex;background:var(--surface);border-radius:var(--radius);padding:4px;margin-bottom:14px;gap:4px}
+.tab-btn{flex:1;padding:9px 4px;border:none;background:none;border-radius:10px;font-size:13px;color:var(--text-sec);cursor:pointer;transition:.2s;font-family:inherit}
+.tab-btn.active{background:var(--primary);color:#fff;font-weight:700}
+/* MISC */
+.page-title{font-size:24px;font-weight:700;color:var(--text);padding:20px 0 12px}
+.section-title{font-size:17px;font-weight:700;color:var(--text);margin:16px 0 8px}
+.text-sec{color:var(--text-sec);font-size:13px;line-height:1.6}
+.row{display:flex;gap:10px;align-items:center}
+.flex1{flex:1}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--radius-full);font-size:12px;font-weight:600}
+.disclaimer{background:#FFF3CD;border-left:4px solid var(--warning);padding:12px;border-radius:var(--radius);font-size:13px;color:#856404;line-height:1.6;margin-bottom:14px}
+.divider{height:1px;background:var(--divider);margin:8px 0}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0}
+/* SLIDER */
+.slider-row{display:flex;gap:5px;margin-bottom:12px}
+.slider-dot{flex:1;height:8px;border-radius:4px;background:var(--divider);cursor:pointer;transition:.2s}
+.slider-dot.active{background:var(--primary)}
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;gap:12px;padding:10px 0}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--divider);position:relative;cursor:pointer;transition:.3s;flex-shrink:0}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.3s}
+.toggle.on::after{left:22px}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(61,44,62,.5);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;padding:20px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:18px;font-weight:700}
+.close-btn{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-sec);padding:4px}
+/* AUTH */
+#auth-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;padding-bottom:24px}
+.auth-logo{font-size:72px;margin-bottom:8px}
+.auth-title{font-size:32px;font-weight:800;color:var(--primary-dark);letter-spacing:-.5px}
+.auth-sub{font-size:15px;color:var(--text-sec);margin-bottom:32px;text-align:center}
+.auth-form{background:var(--surface);border-radius:20px;padding:20px;width:100%;max-width:380px;box-shadow:0 4px 20px rgba(201,107,154,.15)}
+/* PHASE INDICATOR */
+.phase-card{border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.phase-badge{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:8px}
+.phase-name{font-size:18px;font-weight:700}
+.phase-day{font-size:13px;color:var(--text-sec);margin-top:2px}
+.phase-desc{font-size:13px;color:var(--text-sec);margin-top:6px;font-style:italic}
+.progress-bar{height:6px;background:var(--divider);border-radius:3px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;border-radius:3px;transition:.5s}
+/* STATS ROW */
+.stats-row{display:flex;gap:10px;margin-bottom:12px}
+.stat-card{flex:1;background:var(--surface);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:0 2px 8px rgba(201,107,154,.08)}
+.stat-emoji{font-size:20px;margin-bottom:4px}
+.stat-value{font-size:20px;font-weight:700}
+.stat-label{font-size:11px;color:var(--text-sec);margin-top:2px}
+/* ACTIONS GRID */
+.actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.action-btn{background:var(--surface);border-radius:var(--radius);padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(201,107,154,.08);border:none;transition:.2s}
+.action-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(201,107,154,.15)}
+.action-icon{font-size:28px;margin-bottom:6px}
+.action-label{font-size:12px;color:var(--text);font-weight:500}
+/* DOCTOR CARD */
+.doctor-card{background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(201,107,154,.1)}
+.doctor-header{display:flex;gap:12px;margin-bottom:10px}
+.doctor-avatar{width:60px;height:60px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.doctor-name{font-size:17px;font-weight:700}
+.doctor-spec{font-size:13px;color:var(--primary-dark);font-weight:500;margin-top:2px}
+.rating-row{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:13px}
+.meta-row{display:flex;gap:8px;margin-bottom:10px}
+.meta-item{flex:1}
+.meta-label{font-size:11px;color:var(--text-light)}
+.meta-value{font-size:13px;font-weight:500}
+.avail-badge{background:var(--accent-light);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.doctor-actions{display:flex;gap:8px}
+.doctor-actions .btn{padding:10px;font-size:13px}
+/* COMMUNITY */
+.post-card{background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(201,107,154,.08)}
+.post-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.post-author{display:flex;align-items:center;gap:10px}
+.post-author-name{font-size:14px;font-weight:600}
+.topic-badge{background:var(--secondary-light);padding:2px 8px;border-radius:4px;font-size:11px;color:var(--text-sec);margin-top:2px;display:inline-block}
+.post-content{font-size:14px;line-height:1.6;margin-bottom:12px}
+.post-footer{display:flex;gap:16px}
+.post-action{background:none;border:none;font-size:13px;color:var(--text-sec);cursor:pointer;padding:0}
+/* FOOD CARD */
+.food-card{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--radius);padding:14px;margin-bottom:8px;box-shadow:0 2px 6px rgba(201,107,154,.07)}
+.food-emoji{font-size:32px;flex-shrink:0}
+.food-name{font-size:15px;font-weight:600}
+.food-benefit{font-size:12px;color:var(--text-sec);margin-top:2px}
+/* EXERCISE CARD */
+.exercise-card{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--radius);padding:14px;margin-bottom:8px;box-shadow:0 2px 6px rgba(201,107,154,.07)}
+/* MOOD PICKER */
+.mood-row{display:flex;gap:6px;margin-bottom:14px}
+.mood-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:var(--radius);border:2px solid transparent;background:var(--card);cursor:pointer;transition:.2s}
+.mood-btn.active{border-color:var(--primary);background:var(--primary-light)}
+.mood-emoji{font-size:24px}
+.mood-label{font-size:11px;color:var(--text-sec);margin-top:4px}
+.mood-btn.active .mood-label{color:var(--primary-dark);font-weight:600}
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.cal-day-name{text-align:center;font-size:11px;color:var(--text-sec);font-weight:600;padding:4px 0}
+.cal-day{text-align:center;padding:8px 4px;border-radius:8px;font-size:13px;cursor:pointer;transition:.2s;border:1.5px solid transparent}
+.cal-day:hover{background:var(--primary-light)}
+.cal-day.today{font-weight:700;color:var(--primary-dark)}
+.cal-day.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+.cal-day.period{background:var(--menstrual);color:#fff}
+.cal-day.empty{cursor:default}
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-nav button{background:none;border:none;font-size:20px;cursor:pointer;color:var(--primary-dark);padding:4px 8px}
+.cal-month{font-size:16px;font-weight:700}
+/* SYMPTOM RESULT */
+.urgency-banner{display:flex;align-items:center;gap:10px;padding:14px;border-radius:var(--radius);margin-bottom:14px}
+.result-list{list-style:none;padding:0}
+.result-list li{display:flex;gap:8px;margin-bottom:8px;font-size:14px;line-height:1.5}
+.result-list li::before{content:'•';color:var(--primary);font-weight:700;flex-shrink:0}
+/* PROFILE */
+.profile-header{display:flex;flex-direction:column;align-items:center;padding:24px 0 16px}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:#fff;margin-bottom:12px}
+.profile-name{font-size:22px;font-weight:700}
+.profile-email{font-size:14px;color:var(--text-sec);margin-top:4px}
+.mode-card{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--radius);padding:14px;margin-bottom:8px;border:1.5px solid var(--border);cursor:pointer;transition:.2s}
+.mode-card.active{border-color:var(--primary);background:var(--primary-light)}
+.mode-check{margin-left:auto;color:var(--primary);font-size:18px;font-weight:700}
+.lang-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+/* SCROLL HORIZONTAL */
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+/* LOADING */
+.spinner{display:inline-block;width:20px;height:20px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* PREGNANCY CARD */
+.pregnancy-card{background:var(--accent-light);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+/* DARK MODE */
+body.dark{--bg:#1A1A2E;--surface:#252540;--card:#2E2E4A;--text:#F0E6F6;--text-sec:#B0A0C0;--text-light:#7A6B8A;--border:#3A3A5A;--divider:#2E2E4A}
+body.dark input,body.dark textarea,body.dark select{background:#1A1A2E;color:#F0E6F6}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-logo">🌸</div>
+  <div class="auth-title">HerHealth+</div>
+  <div class="auth-sub">Your complete women's health companion</div>
+  <div class="auth-form">
+    <div class="tab-row" style="margin-bottom:16px">
+      <button class="tab-btn active" onclick="switchAuthMode('login')" id="login-tab">Sign In</button>
+      <button class="tab-btn" onclick="switchAuthMode('signup')" id="signup-tab">Sign Up</button>
+    </div>
+    <div id="signup-fields" style="display:none">
+      <label>Your Name</label>
+      <input type="text" id="auth-name" placeholder="e.g. Priya"/>
+    </div>
+    <label>Email</label>
+    <input type="email" id="auth-email" placeholder="you@email.com"/>
+    <label>Password</label>
+    <input type="password" id="auth-password" placeholder="••••••••"/>
+    <div style="margin-top:16px">
+      <button class="btn btn-primary" onclick="handleAuth()" id="auth-btn">Sign In</button>
+    </div>
+    <p style="font-size:12px;color:var(--text-light);text-align:center;margin-top:12px">🔒 Your health data is encrypted and private. We never sell your data.</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="screen-home">
+  <div class="row" style="padding-top:8px;margin-bottom:4px">
+    <div class="flex1">
+      <div style="font-size:14px;color:var(--text-sec)">Good morning,</div>
+      <div style="font-size:24px;font-weight:700" id="home-name">Beautiful 🌸</div>
+    </div>
+    <div class="avatar" id="home-avatar" onclick="showScreen('profile')" style="cursor:pointer">H</div>
+  </div>
+
+  <!-- Phase Indicator -->
+  <div class="phase-card" id="phase-card">
+    <div class="phase-badge" id="phase-badge">🌱</div>
+    <div class="phase-name" id="phase-name">Follicular Phase</div>
+    <div class="phase-day" id="phase-day">Day 8 of 28</div>
+    <div class="phase-desc" id="phase-desc">Energy rising. Great time to start new things.</div>
+    <div class="progress-bar"><div class="progress-fill" id="phase-progress" style="width:30%"></div></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-emoji">🗓️</div>
+      <div class="stat-value" id="stat-days">--</div>
+      <div class="stat-label">Until Period</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-emoji">🥚</div>
+      <div class="stat-value" id="stat-ovulation">--</div>
+      <div class="stat-label">Ovulation</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-emoji">📅</div>
+      <div class="stat-value" id="stat-cycle-day">1</div>
+      <div class="stat-label">Cycle Day</div>
+    </div>
+  </div>
+
+  <!-- Daily Tip -->
+  <div class="card secondary" id="daily-tip-card">
+    <div style="font-size:15px;font-weight:700;margin-bottom:6px">💡 Today's Tip</div>
+    <div class="text-sec" id="daily-tip-text">Loading tip...</div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="section-title">Quick Actions</div>
+  <div class="actions-grid">
+    <button class="action-btn" onclick="showScreen('track')"><div class="action-icon">🩸</div><div class="action-label">Log Period</div></button>
+    <button class="action-btn" onclick="showScreen('track');switchTrackTab('mood')"><div class="action-icon">😊</div><div class="action-label">Log Mood</div></button>
+    <button class="action-btn" onclick="showScreen('symptom')"><div class="action-icon">🤖</div><div class="action-label">Symptom Check</div></button>
+    <button class="action-btn" onclick="showScreen('consult')"><div class="action-icon">👩‍⚕️</div><div class="action-label">Book Doctor</div></button>
+    <button class="action-btn" onclick="showScreen('nutrition')"><div class="action-icon">🥗</div><div class="action-label">Nutrition</div></button>
+    <button class="action-btn" onclick="showScreen('community')"><div class="action-icon">💬</div><div class="action-label">Community</div></button>
+  </div>
+
+  <!-- Pregnancy card (shown if mode=pregnancy) -->
+  <div class="pregnancy-card" id="pregnancy-home-card" style="display:none">
+    <div style="font-size:20px;font-weight:700">🤰 Week <span id="preg-week">12</span></div>
+    <div class="text-sec" style="margin:8px 0" id="preg-size">Your baby is growing beautifully.</div>
+    <button class="btn btn-outline" style="width:auto;padding:8px 16px;font-size:13px" onclick="showScreen('track')">View Details →</button>
+  </div>
+</div>
+
+<!-- TRACK SCREEN -->
+<div class="screen" id="screen-track">
+  <div class="page-title">Track Your Health</div>
+
+  <!-- Mini Calendar -->
+  <div class="card" style="padding:12px">
+    <div class="cal-nav">
+      <button onclick="calPrev()">‹</button>
+      <div class="cal-month" id="cal-month-label">March 2026</div>
+      <button onclick="calNext()">›</button>
+    </div>
+    <div class="cal-header">
+      <div class="cal-day-name">Su</div><div class="cal-day-name">Mo</div><div class="cal-day-name">Tu</div>
+      <div class="cal-day-name">We</div><div class="cal-day-name">Th</div><div class="cal-day-name">Fr</div><div class="cal-day-name">Sa</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div style="font-size:13px;color:var(--text-sec)">Selected: <strong id="cal-selected-label">Today</strong></div>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTrackTab('period')" id="tab-period">🩸 Period</button>
+    <button class="tab-btn" onclick="switchTrackTab('symptoms')" id="tab-symptoms">📋 Symptoms</button>
+    <button class="tab-btn" onclick="switchTrackTab('mood')" id="tab-mood">💭 Mood</button>
+    <button class="tab-btn" onclick="switchTrackTab('health')" id="tab-health">📊 Health</button>
+  </div>
+
+  <!-- Period Tab -->
+  <div id="track-period">
+    <div class="card">
+      <label>Flow Intensity</label>
+      <div class="chips" id="flow-chips">
+        <div class="chip" onclick="selectFlow(this,'spotting')">Spotting</div>
+        <div class="chip" onclick="selectFlow(this,'light')">Light</div>
+        <div class="chip" onclick="selectFlow(this,'medium')">Medium</div>
+        <div class="chip" onclick="selectFlow(this,'heavy')">Heavy</div>
+      </div>
+      <label>Notes</label>
+      <textarea id="period-notes" placeholder="Any notes for today..."></textarea>
+      <div style="margin-top:14px"><button class="btn btn-primary" onclick="savePeriodLog()">Save Period Log</button></div>
+    </div>
+  </div>
+
+  <!-- Symptoms Tab -->
+  <div id="track-symptoms" style="display:none">
+    <div class="card">
+      <label>Select Symptoms</label>
+      <div class="chips" id="symptom-chips"></div>
+      <div style="margin-top:14px"><button class="btn btn-primary" onclick="saveSymptoms()">Save Symptoms</button></div>
+    </div>
+  </div>
+
+  <!-- Mood Tab -->
+  <div id="track-mood" style="display:none">
+    <div class="card">
+      <label>How are you feeling?</label>
+      <div class="mood-row" id="mood-picker">
+        <div class="mood-btn" onclick="selectMood(this,'great')"><div class="mood-emoji">😄</div><div class="mood-label">Great</div></div>
+        <div class="mood-btn" onclick="selectMood(this,'good')"><div class="mood-emoji">🙂</div><div class="mood-label">Good</div></div>
+        <div class="mood-btn" onclick="selectMood(this,'okay')"><div class="mood-emoji">😐</div><div class="mood-label">Okay</div></div>
+        <div class="mood-btn" onclick="selectMood(this,'low')"><div class="mood-emoji">😔</div><div class="mood-label">Low</div></div>
+        <div class="mood-btn" onclick="selectMood(this,'bad')"><div class="mood-emoji">😢</div><div class="mood-label">Bad</div></div>
+      </div>
+      <label>Stress Level: <span id="stress-val">5</span>/10</label>
+      <div class="slider-row" id="stress-slider"></div>
+      <label>Journal</label>
+      <textarea id="journal-text" placeholder="Write your thoughts freely..." style="min-height:110px"></textarea>
+      <div style="margin-top:14px"><button class="btn btn-primary" onclick="saveMoodLog()">Save Mood</button></div>
+    </div>
+  </div>
+
+  <!-- Health Tab -->
+  <div id="track-health" style="display:none">
+    <div class="card">
+      <label>Weight (kg)</label>
+      <input type="number" id="health-weight" placeholder="e.g. 62.5" step="0.1"/>
+      <label>Sleep (hours)</label>
+      <input type="number" id="health-sleep" placeholder="e.g. 7.5" step="0.5"/>
+      <label>Energy Level: <span id="energy-val">5</span>/10</label>
+      <div class="slider-row" id="energy-slider"></div>
+      <div style="margin-top:14px"><button class="btn btn-primary" onclick="saveHealthLog()">Save Health Data</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SYMPTOM CHECKER SCREEN -->
+<div class="screen" id="screen-symptom">
+  <div class="page-title">AI Symptom Checker</div>
+  <div class="disclaimer">⚠️ This tool provides general health information only and is NOT a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider.</div>
+  <div class="section-title">Select your symptoms</div>
+  <div class="chips" id="ai-symptom-chips"></div>
+  <div style="font-size:13px;color:var(--primary-dark);margin-bottom:14px" id="ai-selected-count"></div>
+  <button class="btn btn-primary" onclick="runSymptomCheck()" id="ai-check-btn">🤖 Analyze Symptoms</button>
+  <div id="ai-results" style="margin-top:16px"></div>
+</div>
+
+<!-- CONSULT SCREEN -->
+<div class="screen" id="screen-consult">
+  <div class="page-title">Find a Specialist</div>
+  <div class="hscroll" id="specialty-filter"></div>
+  <div id="doctors-list"></div>
+</div>
+
+<!-- NUTRITION SCREEN -->
+<div class="screen" id="screen-nutrition">
+  <div class="page-title">Nutrition & Fitness</div>
+  <div class="card primary" id="nutrition-phase-banner">
+    <div style="font-size:15px;font-weight:700;color:var(--primary-dark)" id="nutrition-phase-label">Follicular Phase</div>
+    <div class="text-sec" id="nutrition-focus">Focus: Estrogen support, lean protein</div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchNutritionTab('nutrition')" id="ntab-nutrition">🥗 Nutrition</button>
+    <button class="tab-btn" onclick="switchNutritionTab('workout')" id="ntab-workout">🏋️ Workout</button>
+  </div>
+  <div id="nutrition-content"></div>
+  <div id="workout-content" style="display:none"></div>
+</div>
+
+<!-- COMMUNITY SCREEN -->
+<div class="screen" id="screen-community">
+  <div class="row" style="padding-top:8px;margin-bottom:12px">
+    <div class="page-title" style="padding:0;flex:1">Community</div>
+    <button class="btn btn-primary" style="width:auto;padding:10px 16px;font-size:13px" onclick="openNewPost()">+ Post</button>
+  </div>
+  <div class="hscroll" id="topic-filter"></div>
+  <div class="card accent" style="margin-bottom:12px">
+    <div class="text-sec">🛡️ This is a safe, moderated space. Be kind and supportive. All posts can be anonymous.</div>
+  </div>
+  <div id="posts-list"></div>
+</div>
+
+<!-- PROFILE SCREEN -->
+<div class="screen" id="screen-profile">
+  <div class="profile-header">
+    <div class="profile-avatar" id="profile-avatar-big">H</div>
+    <div class="profile-name" id="profile-name-big">User</div>
+    <div class="profile-email" id="profile-email-big">user@email.com</div>
+  </div>
+
+  <div class="section-title">Tracking Mode</div>
+  <div id="tracking-modes"></div>
+
+  <div class="section-title">Settings</div>
+  <div class="card">
+    <div class="toggle-row">
+      <span style="font-size:20px">🌙</span>
+      <span class="flex1" style="font-size:15px">Dark Mode</span>
+      <div class="toggle" id="dark-toggle" onclick="toggleDark()"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="toggle-row">
+      <span style="font-size:20px">🔔</span>
+      <span class="flex1" style="font-size:15px">Notifications</span>
+      <div class="toggle on" id="notif-toggle" onclick="toggleNotif()"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="toggle-row">
+      <span style="font-size:20px">🎭</span>
+      <span class="flex1" style="font-size:15px">Anonymous Mode</span>
+      <div class="toggle" id="anon-toggle" onclick="toggleAnon()"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Language</div>
+  <div class="lang-chips" id="lang-chips"></div>
+
+  <div class="section-title">Privacy & Security</div>
+  <div class="card secondary">
+    <div class="text-sec" style="margin-bottom:12px">🔒 All your health data is encrypted. We comply with GDPR privacy standards. Your data is never sold to third parties.</div>
+    <div style="font-size:14px;color:var(--primary-dark);font-weight:500;padding:4px 0;cursor:pointer">View Privacy Policy →</div>
+    <div style="font-size:14px;color:var(--primary-dark);font-weight:500;padding:4px 0;cursor:pointer">Download My Data →</div>
+    <div style="font-size:14px;color:var(--error);font-weight:500;padding:4px 0;cursor:pointer">Delete My Account</div>
+  </div>
+
+  <div style="margin-top:20px"><button class="btn btn-danger" onclick="handleSignOut()">Sign Out</button></div>
+  <div style="text-align:center;font-size:12px;color:var(--text-light);margin:20px 0">HerHealth+ v1.0.0 • Made with 💜 for women</div>
+</div>
+
+</div><!-- /app -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottom-nav" style="display:none">
+  <button class="nav-btn active" onclick="showScreen('home')" id="nav-home"><div class="nav-icon">🏠</div><span>Home</span></button>
+  <button class="nav-btn" onclick="showScreen('track')" id="nav-track"><div class="nav-icon">📅</div><span>Track</span></button>
+  <button class="nav-btn" onclick="showScreen('consult')" id="nav-consult"><div class="nav-icon">👩‍⚕️</div><span>Consult</span></button>
+  <button class="nav-btn" onclick="showScreen('community')" id="nav-community"><div class="nav-icon">💬</div><span>Community</span></button>
+  <button class="nav-btn" onclick="showScreen('profile')" id="nav-profile"><div class="nav-icon">👤</div><span>Profile</span></button>
+</nav>
+
+<!-- NEW POST MODAL -->
+<div class="modal-overlay" id="new-post-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="close-btn" onclick="closeNewPost()">✕</button>
+      <div class="modal-title">New Post</div>
+      <button class="btn btn-primary" style="width:auto;padding:8px 18px;font-size:14px" onclick="submitPost()">Post</button>
+    </div>
+    <label>Topic</label>
+    <div class="hscroll" id="post-topic-chips"></div>
+    <label>Your Post</label>
+    <textarea id="new-post-content" placeholder="Share your experience, ask a question, or offer support..." style="min-height:130px"></textarea>
+    <div class="toggle-row" style="margin-top:12px">
+      <div class="toggle on" id="anon-post-toggle" onclick="toggleAnonPost()"></div>
+      <span style="font-size:14px">Post anonymously</span>
+    </div>
+    <div style="font-size:12px;color:var(--text-light);margin-top:12px;font-style:italic">Community Guidelines: Be respectful and supportive. No medical advice. Posts are moderated.</div>
+  </div>
+</div>
+
+<!-- BOOK APPOINTMENT MODAL -->
+<div class="modal-overlay" id="book-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="close-btn" onclick="closeBookModal()">✕</button>
+      <div class="modal-title">Book Appointment</div>
+    </div>
+    <div id="book-doctor-info"></div>
+    <label>Consultation Type</label>
+    <div class="chips" id="consult-type-chips">
+      <div class="chip active" onclick="selectConsultType(this,'video')">📹 Video</div>
+      <div class="chip" onclick="selectConsultType(this,'audio')">📞 Audio</div>
+      <div class="chip" onclick="selectConsultType(this,'chat')">💬 Chat</div>
+    </div>
+    <label>Select Date & Time</label>
+    <input type="datetime-local" id="appt-datetime"/>
+    <label>Notes for Doctor (optional)</label>
+    <textarea id="appt-notes" placeholder="Describe your concern briefly..."></textarea>
+    <div style="margin-top:16px"><button class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#3D2C3E;color:#fff;padding:12px 20px;border-radius:var(--radius-full);font-size:14px;font-weight:500;z-index:300;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap"></div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const state = {
+  user: null,
+  cycleLogs: {},
+  moodLogs: {},
+  healthLogs: {},
+  currentPhase: 'follicular',
+  selectedDate: new Date().toISOString().split('T')[0],
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  selectedFlow: null,
+  selectedSymptoms: [],
+  selectedMood: '',
+  stressLevel: 5,
+  energyLevel: 5,
+  aiSymptoms: [],
+  darkMode: false,
+  notifications: true,
+  anonymousMode: false,
+  language: 'en',
+  trackingMode: 'cycle',
+  communityTopic: 'all',
+  postTopic: 'general',
+  anonPost: true,
+  consultType: 'video',
+  selectedDoctor: null,
+  specialtyFilter: 'all',
+  nutritionTab: 'nutrition',
+};
+
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const PHASES = {
+  menstrual:  { color:'#F5A0A0', bg:'rgba(245,160,160,.15)', emoji:'🌑', label:'Menstrual Phase',  desc:"Rest & restore. Your body is shedding." },
+  follicular: { color:'#F5D4A0', bg:'rgba(245,212,160,.15)', emoji:'🌱', label:'Follicular Phase', desc:"Energy rising. Great time to start new things." },
+  ovulation:  { color:'#A0D4A0', bg:'rgba(160,212,160,.15)', emoji:'🌕', label:'Ovulation Phase',  desc:"Peak energy & confidence. You're glowing!" },
+  luteal:     { color:'#C4A0F5', bg:'rgba(196,160,245,.15)', emoji:'🌘', label:'Luteal Phase',     desc:"Wind down. Focus on self-care." },
+};
+
+const TIPS = {
+  menstrual:  ["Stay hydrated and rest when needed. Iron-rich foods like spinach can help.", "Gentle yoga or walking can ease cramps naturally."],
+  follicular: ["Great time to start new projects — your energy is building!", "Focus on protein-rich foods to support follicle development."],
+  ovulation:  ["You're at peak energy. Tackle your most challenging tasks today!", "Social and communicative energy is high — connect with loved ones."],
+  luteal:     ["Magnesium-rich foods like dark chocolate can ease PMS symptoms.", "Prioritize sleep and reduce caffeine to support your body."],
+};
+
+const SYMPTOMS_LIST = ['Cramps','Bloating','Headache','Fatigue','Acne','Breast tenderness','Back pain','Nausea','Mood swings','Insomnia','Cravings','Hot flashes','Spotting','Pelvic pain','Low energy'];
+const AI_SYMPTOMS = ['Irregular periods','Heavy bleeding','Painful cramps','Bloating','Acne','Hair loss','Weight gain','Fatigue','Mood swings','Headaches','Breast tenderness','Nausea','Back pain','Insomnia','Anxiety','Depression','Hot flashes','Spotting','Pelvic pain','Low libido','Brain fog'];
+
+const DOCTORS = [
+  { id:'1', name:'Dr. Sarah Mitchell', specialty:'gynecologist', rating:4.9, reviews:312, exp:'12 yrs', next:'Today, 3:00 PM', fee:'$60/session', langs:'English, Spanish', avatar:'👩‍⚕️', bio:'Specialist in PCOS, endometriosis, and reproductive health.' },
+  { id:'2', name:'Dr. Priya Sharma',   specialty:'endocrinologist', rating:4.8, reviews:198, exp:'9 yrs',  next:'Tomorrow, 10:00 AM', fee:'$75/session', langs:'English, Hindi', avatar:'👩‍⚕️', bio:'Expert in hormonal disorders, thyroid, and metabolic health.' },
+  { id:'3', name:'Dr. Amara Johnson',  specialty:'therapist', rating:4.9, reviews:445, exp:'15 yrs', next:'Today, 5:30 PM', fee:'$50/session', langs:'English, French', avatar:'🧠', bio:"Specializes in women's mental health, anxiety, and postpartum depression." },
+  { id:'4', name:'Dr. Lisa Chen',      specialty:'nutritionist', rating:4.7, reviews:267, exp:'8 yrs',  next:'Tomorrow, 2:00 PM', fee:'$45/session', langs:'English, Mandarin', avatar:'🥗', bio:'Specializes in PCOS nutrition, fertility diets, and hormonal balance.' },
+];
+
+const SPECIALTIES = [
+  {key:'all',label:'All',emoji:'👩‍⚕️'},{key:'gynecologist',label:'Gynecology',emoji:'🌸'},
+  {key:'therapist',label:'Therapy',emoji:'🧠'},{key:'nutritionist',label:'Nutrition',emoji:'🥗'},
+  {key:'endocrinologist',label:'Hormones',emoji:'⚗️'},
+];
+
+const TOPICS = [
+  {key:'all',label:'All',emoji:'💬'},{key:'pcos',label:'PCOS',emoji:'🌸'},
+  {key:'pregnancy',label:'Pregnancy',emoji:'🤰'},{key:'mental_health',label:'Mental Health',emoji:'🧠'},
+  {key:'nutrition',label:'Nutrition',emoji:'🥗'},{key:'general',label:'General',emoji:'💭'},
+];
+
+const NUTRITION = {
+  menstrual:  { title:'Restore & Replenish', focus:'Iron, Vitamin C, anti-inflammatory foods',
+    foods:[{e:'🥬',n:'Spinach & Kale',b:'Replenishes iron lost during bleeding'},{e:'🍫',n:'Dark Chocolate',b:'Magnesium for cramp relief'},{e:'🐟',n:'Salmon',b:'Omega-3s reduce inflammation'},{e:'🫐',n:'Blueberries',b:'Antioxidants & Vitamin C'},{e:'🫚',n:'Ginger Tea',b:'Natural pain relief'}],
+    avoid:['Salty foods (bloating)','Alcohol','Caffeine (worsens cramps)','Processed sugar'],
+    hydration:'Aim for 2.5L water. Herbal teas (chamomile, ginger) are great.' },
+  follicular: { title:'Energize & Build', focus:'Estrogen support, lean protein, fermented foods',
+    foods:[{e:'🥚',n:'Eggs',b:'Choline supports follicle development'},{e:'🥦',n:'Broccoli',b:'Supports estrogen metabolism'},{e:'🫙',n:'Yogurt',b:'Probiotics for gut-hormone balance'},{e:'🌾',n:'Quinoa',b:'Complex carbs for sustained energy'},{e:'🥑',n:'Avocado',b:'Healthy fats for hormone production'}],
+    avoid:['Heavy processed foods','Excess sugar'],
+    hydration:'Aim for 2L water. Green smoothies are excellent.' },
+  ovulation:  { title:'Peak Performance', focus:'Antioxidants, zinc, fiber',
+    foods:[{e:'🍅',n:'Tomatoes',b:'Lycopene supports egg quality'},{e:'🌰',n:'Pumpkin Seeds',b:'Zinc for reproductive health'},{e:'🫑',n:'Bell Peppers',b:'Vitamin C boosts immunity'},{e:'🍓',n:'Strawberries',b:'Folate for cell health'},{e:'🐚',n:'Oysters',b:'Zinc & omega-3s'}],
+    avoid:['Alcohol','Trans fats'],
+    hydration:'Aim for 2.5L. Coconut water for electrolytes.' },
+  luteal:     { title:'Balance & Calm', focus:'Progesterone support, magnesium, B vitamins',
+    foods:[{e:'🍠',n:'Sweet Potato',b:'B6 supports progesterone'},{e:'🥜',n:'Almonds',b:'Magnesium reduces PMS'},{e:'🫘',n:'Lentils',b:'B vitamins & iron'},{e:'🍌',n:'Banana',b:'B6 & potassium for mood'},{e:'🌿',n:'Chamomile Tea',b:'Calms anxiety & aids sleep'}],
+    avoid:['Caffeine (worsens anxiety)','Alcohol','High-sodium foods'],
+    hydration:'Aim for 2.5L. Reduce caffeine, increase herbal teas.' },
+};
+
+const WORKOUTS = {
+  menstrual:  { name:'Gentle Flow', duration:'20-30 min', intensity:'low', color:'#6DBF8A',
+    exercises:[{e:'🧘',n:"Child's Pose",s:'3 × 60s'},{e:'🐱',n:'Cat-Cow Stretch',s:'3 × 10 reps'},{e:'🚶‍♀️',n:'Gentle Walk',s:'15-20 min'},{e:'🦵',n:'Legs Up Wall',s:'5 min'}] },
+  follicular: { name:'Energy Builder', duration:'40-50 min', intensity:'medium', color:'#F5C97A',
+    exercises:[{e:'🏃‍♀️',n:'Brisk Walk / Light Jog',s:'20 min'},{e:'🏋️‍♀️',n:'Bodyweight Squats',s:'3 × 15'},{e:'💪',n:'Push-ups',s:'3 × 10'},{e:'🧘‍♀️',n:'Yoga Flow',s:'15 min'}] },
+  ovulation:  { name:'Peak Power', duration:'45-60 min', intensity:'high', color:'#E87070',
+    exercises:[{e:'🔥',n:'HIIT Cardio',s:'20 min'},{e:'🏋️‍♀️',n:'Weighted Squats',s:'4 × 12'},{e:'🦵',n:'Lunges',s:'3 × 15 each'},{e:'💪',n:'Plank',s:'3 × 45s'}] },
+  luteal:     { name:'Wind Down', duration:'30-40 min', intensity:'low', color:'#6DBF8A',
+    exercises:[{e:'🧘‍♀️',n:'Pilates',s:'20 min'},{e:'🚴‍♀️',n:'Light Cycling',s:'15 min'},{e:'🤸‍♀️',n:'Stretching',s:'10 min'},{e:'🌿',n:'Meditation',s:'5 min'}] },
+};
+
+const MOCK_POSTS = [
+  { id:'1', anonymous:true, topic:'pcos', content:"Has anyone tried inositol for PCOS? I've been on it for 3 months and my cycles are finally becoming more regular! Would love to hear others' experiences.", likes:24, replies:8 },
+  { id:'2', anonymous:true, topic:'mental_health', content:"Struggling with anxiety during my luteal phase every month. It feels so overwhelming. Anyone else experience this? What helps you cope?", likes:41, replies:15 },
+  { id:'3', anonymous:false, topic:'pregnancy', content:"Week 16 and finally feeling the nausea ease up! For all the first trimester mamas — it does get better. Sending love 💕", likes:67, replies:22 },
+  { id:'4', anonymous:true, topic:'pcos', content:"Just got diagnosed with PCOS at 24. Feeling overwhelmed but also relieved to finally have answers. Any advice for newly diagnosed women?", likes:53, replies:19 },
+];
+
+let communityPosts = [...MOCK_POSTS];
+</script>
+
+<script>
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  setTimeout(() => t.style.opacity = '0', 2500);
+}
+
+function daysBetween(a, b) {
+  return Math.round((new Date(b) - new Date(a)) / 86400000);
+}
+
+function addDays(dateStr, n) {
+  const d = new Date(dateStr); d.setDate(d.getDate() + n);
+  return d.toISOString().split('T')[0];
+}
+
+function formatDate(dateStr) {
+  return new Date(dateStr).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+}
+
+function save() {
+  localStorage.setItem('hh_state', JSON.stringify({
+    user: state.user, cycleLogs: state.cycleLogs, moodLogs: state.moodLogs,
+    healthLogs: state.healthLogs, darkMode: state.darkMode,
+    notifications: state.notifications, anonymousMode: state.anonymousMode,
+    language: state.language, trackingMode: state.trackingMode,
+  }));
+}
+
+function load() {
+  const raw = localStorage.getItem('hh_state');
+  if (!raw) return;
+  const s = JSON.parse(raw);
+  Object.assign(state, s);
+}
+
+// ─── CYCLE LOGIC ──────────────────────────────────────────────────────────────
+function computeCycle() {
+  if (!state.user) return;
+  const today = new Date().toISOString().split('T')[0];
+  const last = state.user.lastPeriodDate || today;
+  const cycleLen = state.user.cycleLength || 28;
+  const periodLen = state.user.periodLength || 5;
+  const dayOfCycle = daysBetween(last, today) + 1;
+  const ovDay = cycleLen - 14;
+
+  let phase = 'follicular';
+  if (dayOfCycle <= periodLen) phase = 'menstrual';
+  else if (dayOfCycle >= ovDay - 1 && dayOfCycle <= ovDay + 1) phase = 'ovulation';
+  else if (dayOfCycle > ovDay + 1) phase = 'luteal';
+  state.currentPhase = phase;
+
+  const nextPeriod = addDays(last, cycleLen);
+  const ovulation = addDays(last, ovDay);
+  const daysUntil = daysBetween(today, nextPeriod);
+
+  return { phase, dayOfCycle: Math.max(1, dayOfCycle), cycleLen, nextPeriod, ovulation, daysUntil };
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+let authMode = 'login';
+
+function switchAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('login-tab').classList.toggle('active', mode === 'login');
+  document.getElementById('signup-tab').classList.toggle('active', mode === 'signup');
+  document.getElementById('signup-fields').style.display = mode === 'signup' ? 'block' : 'none';
+  document.getElementById('auth-btn').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+}
+
+function handleAuth() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const name = document.getElementById('auth-name').value.trim();
+  if (!email || !password) { toast('Please enter email and password'); return; }
+  if (authMode === 'signup' && !name) { toast('Please enter your name'); return; }
+
+  state.user = {
+    uid: 'local_' + Date.now(),
+    name: authMode === 'signup' ? name : (email.split('@')[0]),
+    email,
+    trackingMode: 'cycle',
+    cycleLength: 28,
+    periodLength: 5,
+    lastPeriodDate: addDays(new Date().toISOString().split('T')[0], -8),
+    language: 'en',
+    darkMode: false,
+    anonymousMode: false,
+  };
+  state.trackingMode = 'cycle';
+  save();
+  initApp();
+}
+
+function handleSignOut() {
+  if (!confirm('Sign out of HerHealth+?')) return;
+  state.user = null;
+  save();
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('bottom-nav').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+const SCREENS = ['home','track','symptom','consult','nutrition','community','profile'];
+
+function showScreen(name) {
+  SCREENS.forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (el) el.classList.toggle('active', s === name);
+  });
+  // Update nav
+  ['home','track','consult','community','profile'].forEach(n => {
+    const btn = document.getElementById('nav-' + n);
+    if (btn) btn.classList.toggle('active', n === name);
+  });
+  // Refresh screen content
+  if (name === 'home') renderHome();
+  if (name === 'track') renderCalendar();
+  if (name === 'consult') renderDoctors();
+  if (name === 'nutrition') renderNutrition();
+  if (name === 'community') renderCommunity();
+  if (name === 'profile') renderProfile();
+}
+
+// ─── HOME ─────────────────────────────────────────────────────────────────────
+function renderHome() {
+  const u = state.user;
+  if (!u) return;
+  const cycle = computeCycle();
+  const p = PHASES[cycle.phase];
+
+  document.getElementById('home-name').textContent = u.name + ' 🌸';
+  document.getElementById('home-avatar').textContent = u.name[0].toUpperCase();
+
+  // Phase card
+  const pc = document.getElementById('phase-card');
+  pc.style.background = p.bg;
+  document.getElementById('phase-badge').style.background = p.color;
+  document.getElementById('phase-badge').textContent = p.emoji;
+  document.getElementById('phase-name').textContent = p.label;
+  document.getElementById('phase-day').textContent = `Day ${cycle.dayOfCycle} of ${cycle.cycleLen}`;
+  document.getElementById('phase-desc').textContent = p.desc;
+  document.getElementById('phase-progress').style.width = Math.min(100, (cycle.dayOfCycle / cycle.cycleLen) * 100) + '%';
+  document.getElementById('phase-progress').style.background = p.color;
+
+  // Stats
+  document.getElementById('stat-days').textContent = cycle.daysUntil >= 0 ? cycle.daysUntil + 'd' : '0d';
+  document.getElementById('stat-ovulation').textContent = formatDate(cycle.ovulation);
+  document.getElementById('stat-cycle-day').textContent = cycle.dayOfCycle;
+
+  // Tip
+  const tips = TIPS[cycle.phase];
+  document.getElementById('daily-tip-text').textContent = tips[new Date().getDate() % 2];
+
+  // Pregnancy
+  const pregCard = document.getElementById('pregnancy-home-card');
+  if (u.trackingMode === 'pregnancy' && u.pregnancyWeek) {
+    pregCard.style.display = 'block';
+    document.getElementById('preg-week').textContent = u.pregnancyWeek;
+    document.getElementById('preg-size').textContent = getPregnancyDesc(u.pregnancyWeek);
+  } else {
+    pregCard.style.display = 'none';
+  }
+}
+
+function getPregnancyDesc(w) {
+  const sizes = {4:'poppy seed',6:'pea',8:'raspberry',10:'strawberry',12:'lime',16:'avocado',20:'banana',24:'corn',28:'eggplant',32:'squash',36:'honeydew',40:'watermelon'};
+  const keys = Object.keys(sizes).map(Number).sort((a,b)=>a-b);
+  const closest = keys.reduce((p,c) => Math.abs(c-w) < Math.abs(p-w) ? c : p);
+  const tri = w<=12 ? 'First trimester — major organs forming.' : w<=27 ? 'Second trimester — baby can hear you!' : 'Third trimester — almost there!';
+  return `Your baby is the size of a ${sizes[closest]}. ${tri}`;
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+function renderCalendar() {
+  const year = state.calYear, month = state.calMonth;
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = months[month] + ' ' + year;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date().toISOString().split('T')[0];
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = d;
+    if (dateStr === today) el.classList.add('today');
+    if (dateStr === state.selectedDate) el.classList.add('selected');
+    if (state.cycleLogs[dateStr]?.flow) el.classList.add('period');
+    el.onclick = () => selectCalDay(dateStr);
+    grid.appendChild(el);
+  }
+  document.getElementById('cal-selected-label').textContent = formatDate(state.selectedDate);
+}
+
+function selectCalDay(dateStr) {
+  state.selectedDate = dateStr;
+  renderCalendar();
+  // Pre-fill existing log
+  const log = state.cycleLogs[dateStr];
+  if (log) {
+    if (log.flow) selectFlowByValue(log.flow);
+    if (log.symptoms) { state.selectedSymptoms = [...log.symptoms]; renderSymptomChips(); }
+  }
+}
+
+function calPrev() { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); }
+function calNext() { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); }
+
+// ─── TRACK TABS ───────────────────────────────────────────────────────────────
+function switchTrackTab(tab) {
+  ['period','symptoms','mood','health'].forEach(t => {
+    document.getElementById('track-' + t).style.display = t === tab ? 'block' : 'none';
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+function selectFlow(el, val) {
+  document.querySelectorAll('#flow-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  state.selectedFlow = val;
+}
+
+function selectFlowByValue(val) {
+  document.querySelectorAll('#flow-chips .chip').forEach(c => {
+    c.classList.toggle('active', c.textContent.toLowerCase() === val);
+  });
+  state.selectedFlow = val;
+}
+
+function renderSymptomChips() {
+  const container = document.getElementById('symptom-chips');
+  container.innerHTML = '';
+  SYMPTOMS_LIST.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'chip' + (state.selectedSymptoms.includes(s) ? ' active' : '');
+    el.textContent = s;
+    el.onclick = () => {
+      if (state.selectedSymptoms.includes(s)) state.selectedSymptoms = state.selectedSymptoms.filter(x => x !== s);
+      else state.selectedSymptoms.push(s);
+      el.classList.toggle('active', state.selectedSymptoms.includes(s));
+    };
+    container.appendChild(el);
+  });
+}
+
+function selectMood(el, val) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  state.selectedMood = val;
+}
+
+function buildSlider(containerId, stateKey, labelId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'slider-dot' + (state[stateKey] >= i ? ' active' : '');
+    dot.onclick = () => {
+      state[stateKey] = i;
+      document.getElementById(labelId).textContent = i;
+      container.querySelectorAll('.slider-dot').forEach((d, idx) => d.classList.toggle('active', idx < i));
+    };
+    container.appendChild(dot);
+  }
+}
+
+function savePeriodLog() {
+  const date = state.selectedDate;
+  state.cycleLogs[date] = { ...state.cycleLogs[date], flow: state.selectedFlow, notes: document.getElementById('period-notes').value, symptoms: state.selectedSymptoms };
+  save(); renderCalendar(); toast('Period log saved 🌸');
+}
+
+function saveSymptoms() {
+  const date = state.selectedDate;
+  state.cycleLogs[date] = { ...state.cycleLogs[date], symptoms: state.selectedSymptoms };
+  save(); toast('Symptoms saved ✅');
+}
+
+function saveMoodLog() {
+  if (!state.selectedMood) { toast('Please select a mood'); return; }
+  state.moodLogs[state.selectedDate] = { mood: state.selectedMood, stress: state.stressLevel, journal: document.getElementById('journal-text').value };
+  save(); toast('Mood logged 💜');
+}
+
+function saveHealthLog() {
+  state.healthLogs[state.selectedDate] = { weight: document.getElementById('health-weight').value, sleep: document.getElementById('health-sleep').value, energy: state.energyLevel };
+  save(); toast('Health data saved ✅');
+}
+</script>
+
+<script>
+// ─── AI SYMPTOM CHECKER ───────────────────────────────────────────────────────
+function renderAISymptomChips() {
+  const container = document.getElementById('ai-symptom-chips');
+  container.innerHTML = '';
+  AI_SYMPTOMS.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'chip' + (state.aiSymptoms.includes(s) ? ' active' : '');
+    el.textContent = s;
+    el.onclick = () => {
+      if (state.aiSymptoms.includes(s)) state.aiSymptoms = state.aiSymptoms.filter(x => x !== s);
+      else state.aiSymptoms.push(s);
+      el.classList.toggle('active', state.aiSymptoms.includes(s));
+      document.getElementById('ai-selected-count').textContent = state.aiSymptoms.length > 0 ? state.aiSymptoms.length + ' symptom(s) selected' : '';
+    };
+    container.appendChild(el);
+  });
+}
+
+function runSymptomCheck() {
+  if (state.aiSymptoms.length === 0) { toast('Please select at least one symptom'); return; }
+  const btn = document.getElementById('ai-check-btn');
+  btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+  btn.disabled = true;
+
+  // Simulate AI response (replace with real OpenAI call in production)
+  setTimeout(() => {
+    const result = generateSymptomInsight(state.aiSymptoms);
+    renderAIResults(result);
+    btn.innerHTML = '🤖 Analyze Symptoms';
+    btn.disabled = false;
+  }, 1800);
+}
+
+function generateSymptomInsight(symptoms) {
+  const hasPCOS = symptoms.some(s => ['Irregular periods','Acne','Hair loss','Weight gain'].includes(s));
+  const hasAnxiety = symptoms.some(s => ['Anxiety','Depression','Insomnia','Mood swings'].includes(s));
+  const hasHormonal = symptoms.some(s => ['Hot flashes','Low libido','Brain fog'].includes(s));
+  const hasPain = symptoms.some(s => ['Painful cramps','Pelvic pain','Heavy bleeding'].includes(s));
+
+  let urgency = 'low', conditions = [], recs = [], specialist = 'General Practitioner';
+
+  if (hasPCOS) {
+    conditions.push('Polycystic Ovary Syndrome (PCOS)','Hormonal imbalance');
+    recs.push('Track your cycle for 3 months to identify patterns','Consider a blood test for hormone levels (LH, FSH, testosterone)','Maintain a balanced diet low in refined carbs');
+    specialist = 'Gynecologist / Endocrinologist';
+    urgency = 'medium';
+  }
+  if (hasAnxiety) {
+    conditions.push('Premenstrual Dysphoric Disorder (PMDD)','Anxiety disorder');
+    recs.push('Practice mindfulness and stress-reduction techniques','Consider speaking with a therapist','Track mood patterns relative to your cycle');
+    specialist = 'Therapist / Psychiatrist';
+    urgency = urgency === 'low' ? 'medium' : urgency;
+  }
+  if (hasHormonal) {
+    conditions.push('Perimenopause','Thyroid dysfunction');
+    recs.push('Request a thyroid panel (TSH, T3, T4)','Discuss hormone levels with your doctor');
+    specialist = 'Endocrinologist / Gynecologist';
+  }
+  if (hasPain) {
+    conditions.push('Endometriosis','Uterine fibroids','Dysmenorrhea');
+    recs.push('Keep a pain diary noting severity and timing','Consult a gynecologist for a pelvic exam','Over-the-counter NSAIDs may help with cramps');
+    specialist = 'Gynecologist';
+    urgency = 'high';
+  }
+  if (conditions.length === 0) {
+    conditions.push('General hormonal fluctuation','Nutritional deficiency');
+    recs.push('Ensure adequate sleep (7-9 hours)','Stay hydrated and maintain a balanced diet','Track symptoms for 2-3 cycles before consulting a doctor');
+    specialist = 'General Practitioner';
+  }
+
+  return {
+    insights: `Based on your reported symptoms (${symptoms.slice(0,3).join(', ')}${symptoms.length > 3 ? ' and more' : ''}), there may be some underlying hormonal or health factors worth exploring. These patterns are common in women and are often manageable with the right support.`,
+    conditions, recs, urgency, specialist,
+    disclaimer: 'This analysis is for informational purposes only and does not constitute medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional for proper evaluation.',
+  };
+}
+
+function renderAIResults(r) {
+  const urgencyConfig = {
+    low:       { color:'#6DBF8A', label:'Low Urgency',            emoji:'🟢' },
+    medium:    { color:'#F5C97A', label:'Moderate — See a Doctor', emoji:'🟡' },
+    high:      { color:'#E87070', label:'See a Doctor Soon',       emoji:'🔴' },
+    emergency: { color:'#FF0000', label:'Seek Emergency Care',     emoji:'🚨' },
+  };
+  const u = urgencyConfig[r.urgency];
+  const container = document.getElementById('ai-results');
+  container.innerHTML = `
+    <div class="urgency-banner" style="background:${u.color}20">
+      <span style="font-size:24px">${u.emoji}</span>
+      <span style="font-size:17px;font-weight:700;color:${u.color}">${u.label}</span>
+    </div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px">Health Insights</div>
+      <div class="text-sec">${r.insights}</div>
+    </div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px">Possible Related Conditions</div>
+      <ul class="result-list">${r.conditions.map(c => `<li>${c}</li>`).join('')}</ul>
+      <div style="font-size:12px;color:var(--text-light);font-style:italic;margin-top:8px">These are not diagnoses. Please consult a doctor for proper evaluation.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px">Recommendations</div>
+      <ul class="result-list">${r.recs.map(rec => `<li>${rec}</li>`).join('')}</ul>
+    </div>
+    <div class="card primary">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">Suggested Specialist</div>
+      <div style="font-size:15px;margin-bottom:10px">👩‍⚕️ ${r.specialist}</div>
+      <button class="btn btn-primary" style="padding:10px" onclick="showScreen('consult')">Book Appointment →</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-light);text-align:center;font-style:italic;margin-top:12px;line-height:1.6">${r.disclaimer}</div>
+  `;
+}
+
+// ─── CONSULT ──────────────────────────────────────────────────────────────────
+function renderDoctors() {
+  // Specialty filter
+  const filterEl = document.getElementById('specialty-filter');
+  filterEl.innerHTML = '';
+  SPECIALTIES.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'chip' + (state.specialtyFilter === s.key ? ' active' : '');
+    el.innerHTML = `${s.emoji} ${s.label}`;
+    el.onclick = () => { state.specialtyFilter = s.key; renderDoctors(); };
+    filterEl.appendChild(el);
+  });
+
+  const list = document.getElementById('doctors-list');
+  const filtered = state.specialtyFilter === 'all' ? DOCTORS : DOCTORS.filter(d => d.specialty === state.specialtyFilter);
+  list.innerHTML = filtered.map(doc => `
+    <div class="doctor-card">
+      <div class="doctor-header">
+        <div class="doctor-avatar">${doc.avatar}</div>
+        <div class="flex1">
+          <div class="doctor-name">${doc.name}</div>
+          <div class="doctor-spec">${doc.specialty.charAt(0).toUpperCase() + doc.specialty.slice(1)}</div>
+          <div class="rating-row">⭐ <strong>${doc.rating}</strong> <span style="color:var(--text-sec)">(${doc.reviews} reviews)</span></div>
+        </div>
+      </div>
+      <div class="text-sec" style="margin-bottom:10px">${doc.bio}</div>
+      <div class="meta-row">
+        <div class="meta-item"><div class="meta-label">Experience</div><div class="meta-value">${doc.exp}</div></div>
+        <div class="meta-item"><div class="meta-label">Fee</div><div class="meta-value">${doc.fee}</div></div>
+        <div class="meta-item"><div class="meta-label">Languages</div><div class="meta-value">${doc.langs}</div></div>
+      </div>
+      <div class="avail-badge">🕐 Next: ${doc.next}</div>
+      <div class="doctor-actions">
+        <button class="btn btn-outline" onclick="openBookModal('${doc.id}')">📹 Video Call</button>
+        <button class="btn btn-primary" onclick="openBookModal('${doc.id}')">Book Appointment</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openBookModal(docId) {
+  state.selectedDoctor = DOCTORS.find(d => d.id === docId);
+  const doc = state.selectedDoctor;
+  document.getElementById('book-doctor-info').innerHTML = `
+    <div class="row" style="margin-bottom:14px;gap:12px">
+      <div class="doctor-avatar" style="width:50px;height:50px;font-size:22px">${doc.avatar}</div>
+      <div><div style="font-weight:700;font-size:16px">${doc.name}</div><div style="font-size:13px;color:var(--primary-dark)">${doc.specialty}</div></div>
+    </div>`;
+  document.getElementById('book-modal').classList.add('open');
+}
+
+function closeBookModal() { document.getElementById('book-modal').classList.remove('open'); }
+
+function selectConsultType(el, val) {
+  document.querySelectorAll('#consult-type-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active'); state.consultType = val;
+}
+
+function confirmBooking() {
+  const dt = document.getElementById('appt-datetime').value;
+  if (!dt) { toast('Please select a date and time'); return; }
+  closeBookModal();
+  toast(`Appointment booked with ${state.selectedDoctor.name} ✅`);
+}
+
+// ─── NUTRITION ────────────────────────────────────────────────────────────────
+function renderNutrition() {
+  const phase = state.currentPhase;
+  const plan = NUTRITION[phase];
+  const workout = WORKOUTS[phase];
+  const p = PHASES[phase];
+
+  document.getElementById('nutrition-phase-label').textContent = p.label;
+  document.getElementById('nutrition-focus').textContent = 'Focus: ' + plan.focus;
+
+  // Nutrition content
+  document.getElementById('nutrition-content').innerHTML = `
+    <div style="font-size:20px;font-weight:700;margin-bottom:4px">${plan.title}</div>
+    <div class="text-sec" style="margin-bottom:14px">Recommended Foods</div>
+    ${plan.foods.map(f => `<div class="food-card"><div class="food-emoji">${f.e}</div><div><div class="food-name">${f.n}</div><div class="food-benefit">${f.b}</div></div></div>`).join('')}
+    <div class="card" style="background:#FFF3F3;margin-top:4px">
+      <div style="font-size:15px;font-weight:700;color:var(--error);margin-bottom:8px">⚠️ Foods to Limit</div>
+      ${plan.avoid.map(a => `<div class="text-sec" style="margin-bottom:4px">• ${a}</div>`).join('')}
+    </div>
+    <div class="card secondary">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">💧 Hydration</div>
+      <div class="text-sec">${plan.hydration}</div>
+    </div>
+  `;
+
+  // Workout content
+  const intensityColors = { low:'#6DBF8A', medium:'#F5C97A', high:'#E87070' };
+  document.getElementById('workout-content').innerHTML = `
+    <div style="margin-bottom:14px">
+      <div style="font-size:20px;font-weight:700">${workout.name}</div>
+      <div class="row" style="gap:10px;margin-top:6px">
+        <span class="text-sec">⏱ ${workout.duration}</span>
+        <span class="badge" style="background:${intensityColors[workout.intensity]}20;color:${intensityColors[workout.intensity]}">${workout.intensity.toUpperCase()}</span>
+      </div>
+    </div>
+    ${workout.exercises.map(ex => `<div class="exercise-card"><div style="font-size:28px;flex-shrink:0">${ex.e}</div><div><div class="food-name">${ex.n}</div><div style="font-size:13px;color:var(--primary-dark);margin-top:2px">${ex.s}</div></div></div>`).join('')}
+  `;
+}
+
+function switchNutritionTab(tab) {
+  document.getElementById('nutrition-content').style.display = tab === 'nutrition' ? 'block' : 'none';
+  document.getElementById('workout-content').style.display = tab === 'workout' ? 'block' : 'none';
+  document.getElementById('ntab-nutrition').classList.toggle('active', tab === 'nutrition');
+  document.getElementById('ntab-workout').classList.toggle('active', tab === 'workout');
+}
+
+// ─── COMMUNITY ────────────────────────────────────────────────────────────────
+function renderCommunity() {
+  // Topic filter
+  const filterEl = document.getElementById('topic-filter');
+  filterEl.innerHTML = '';
+  TOPICS.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'chip' + (state.communityTopic === t.key ? ' active' : '');
+    el.innerHTML = `${t.emoji} ${t.label}`;
+    el.onclick = () => { state.communityTopic = t.key; renderCommunity(); };
+    filterEl.appendChild(el);
+  });
+
+  // Post topic chips in modal
+  const ptc = document.getElementById('post-topic-chips');
+  ptc.innerHTML = '';
+  TOPICS.filter(t => t.key !== 'all').forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'chip' + (state.postTopic === t.key ? ' active' : '');
+    el.innerHTML = `${t.emoji} ${t.label}`;
+    el.onclick = () => { state.postTopic = t.key; renderCommunity(); };
+    ptc.appendChild(el);
+  });
+
+  const filtered = state.communityTopic === 'all' ? communityPosts : communityPosts.filter(p => p.topic === state.communityTopic);
+  const topicEmoji = t => TOPICS.find(x => x.key === t)?.emoji || '💬';
+
+  document.getElementById('posts-list').innerHTML = filtered.map(post => `
+    <div class="post-card">
+      <div class="post-header">
+        <div class="post-author">
+          <div class="avatar" style="width:36px;height:36px;font-size:16px;background:var(--primary-light);color:var(--primary-dark)">${post.anonymous ? '🌸' : '👤'}</div>
+          <div>
+            <div class="post-author-name">${post.anonymous ? 'Anonymous' : 'Community Member'}</div>
+            <div class="topic-badge">${topicEmoji(post.topic)} ${post.topic.replace('_',' ')}</div>
+          </div>
+        </div>
+        <button class="post-action" onclick="reportPost('${post.id}')" title="Report">⋯</button>
+      </div>
+      <div class="post-content">${post.content}</div>
+      <div class="post-footer">
+        <button class="post-action" onclick="likePost('${post.id}')">❤️ ${post.likes}</button>
+        <button class="post-action">💬 ${post.replies} replies</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function likePost(id) {
+  const post = communityPosts.find(p => p.id === id);
+  if (post) { post.likes++; renderCommunity(); }
+}
+
+function reportPost(id) {
+  if (confirm('Report this post?')) {
+    communityPosts = communityPosts.filter(p => p.id !== id);
+    renderCommunity(); toast('Post reported and removed');
+  }
+}
+
+function openNewPost() { document.getElementById('new-post-modal').classList.add('open'); }
+function closeNewPost() { document.getElementById('new-post-modal').classList.remove('open'); }
+
+function toggleAnonPost() {
+  state.anonPost = !state.anonPost;
+  document.getElementById('anon-post-toggle').classList.toggle('on', state.anonPost);
+}
+
+function submitPost() {
+  const content = document.getElementById('new-post-content').value.trim();
+  if (!content) { toast('Please write something'); return; }
+  communityPosts.unshift({ id: Date.now().toString(), anonymous: state.anonPost, topic: state.postTopic, content, likes: 0, replies: 0 });
+  document.getElementById('new-post-content').value = '';
+  closeNewPost(); renderCommunity(); toast('Post shared 💜');
+}
+
+// ─── PROFILE ──────────────────────────────────────────────────────────────────
+function renderProfile() {
+  const u = state.user;
+  if (!u) return;
+  document.getElementById('profile-avatar-big').textContent = u.name[0].toUpperCase();
+  document.getElementById('profile-name-big').textContent = u.name;
+  document.getElementById('profile-email-big').textContent = u.email;
+
+  // Tracking modes
+  const modes = [
+    { key:'cycle', label:'Cycle Tracking', emoji:'🌙', desc:'Track periods & ovulation' },
+    { key:'pcos', label:'PCOS Management', emoji:'🌸', desc:'Monitor PCOS symptoms' },
+    { key:'pregnancy', label:'Pregnancy', emoji:'🤰', desc:'Weekly pregnancy updates' },
+    { key:'general', label:'General Wellness', emoji:'💚', desc:'Overall health tracking' },
+  ];
+  document.getElementById('tracking-modes').innerHTML = modes.map(m => `
+    <div class="mode-card ${u.trackingMode === m.key ? 'active' : ''}" onclick="setTrackingMode('${m.key}')">
+      <span style="font-size:24px">${m.emoji}</span>
+      <div class="flex1"><div style="font-size:15px;font-weight:600">${m.label}</div><div class="text-sec">${m.desc}</div></div>
+      ${u.trackingMode === m.key ? '<span class="mode-check">✓</span>' : ''}
+    </div>
+  `).join('');
+
+  // Toggles
+  document.getElementById('dark-toggle').classList.toggle('on', state.darkMode);
+  document.getElementById('notif-toggle').classList.toggle('on', state.notifications);
+  document.getElementById('anon-toggle').classList.toggle('on', state.anonymousMode);
+
+  // Languages
+  const langs = [{code:'en',label:'English'},{code:'es',label:'Español'},{code:'hi',label:'हिंदी'},{code:'fr',label:'Français'},{code:'ar',label:'العربية'},{code:'pt',label:'Português'}];
+  document.getElementById('lang-chips').innerHTML = langs.map(l => `
+    <div class="chip ${state.language === l.code ? 'active' : ''}" onclick="setLanguage('${l.code}')">${l.label}</div>
+  `).join('');
+}
+
+function setTrackingMode(mode) {
+  state.trackingMode = mode;
+  if (state.user) state.user.trackingMode = mode;
+  save(); renderProfile();
+}
+
+function setLanguage(code) {
+  state.language = code;
+  if (state.user) state.user.language = code;
+  save(); renderProfile(); toast('Language updated');
+}
+
+function toggleDark() {
+  state.darkMode = !state.darkMode;
+  document.body.classList.toggle('dark', state.darkMode);
+  if (state.user) state.user.darkMode = state.darkMode;
+  save(); renderProfile();
+}
+
+function toggleNotif() {
+  state.notifications = !state.notifications;
+  save(); renderProfile();
+}
+
+function toggleAnon() {
+  state.anonymousMode = !state.anonymousMode;
+  if (state.user) state.user.anonymousMode = state.anonymousMode;
+  save(); renderProfile();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function initApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('bottom-nav').style.display = 'flex';
+
+  // Apply dark mode
+  document.body.classList.toggle('dark', state.darkMode);
+
+  // Build sliders
+  buildSlider('stress-slider', 'stressLevel', 'stress-val');
+  buildSlider('energy-slider', 'energyLevel', 'energy-val');
+
+  // Build symptom chips
+  renderSymptomChips();
+  renderAISymptomChips();
+
+  // Compute cycle
+  computeCycle();
+
+  // Render initial screen
+  showScreen('home');
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  load();
+  if (state.user) {
+    initApp();
+  }
+  // Demo: auto-login for quick preview
+  // Remove this block in production
+  if (!state.user) {
+    document.getElementById('auth-email').value = 'demo@herhealth.app';
+    document.getElementById('auth-password').value = 'demo1234';
+    document.getElementById('auth-name').value = 'Priya';
+  }
+});
+</script>
+</body>
+</html>

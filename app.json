@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "HerHealth+",
+    "slug": "herhealth-plus",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFF8FC"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.herhealth.plus",
+      "infoPlist": {
+        "NSHealthShareUsageDescription": "HerHealth+ uses HealthKit to sync your health data.",
+        "NSHealthUpdateUsageDescription": "HerHealth+ writes health data to HealthKit.",
+        "NSCameraUsageDescription": "Used for profile photo and video consultations.",
+        "NSMicrophoneUsageDescription": "Used for audio/video consultations."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFF8FC"
+      },
+      "package": "com.herhealth.plus",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
+    },
+    "plugins": [
+      "expo-notifications",
+      "expo-secure-store",
+      "expo-local-authentication",
+      [
+        "@react-native-firebase/app",
+        {
+          "android": { "googleServicesFile": "./google-services.json" },
+          "ios": { "googleServicesFile": "./GoogleService-Info.plist" }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": { "projectId": "your-eas-project-id" }
+    }
+  }
+}
